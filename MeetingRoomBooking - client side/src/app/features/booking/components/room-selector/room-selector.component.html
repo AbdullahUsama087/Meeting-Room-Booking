@@ -1,0 +1,11 @@
+<aside class="rooms-panel">
+  <div class="section-heading"><div><div class="eyebrow">SPACES</div><h2>Choose a room</h2></div><span class="count" *ngIf="!loading">{{ rooms.length }}</span></div>
+  <div class="loading-card" *ngIf="loading"><span class="spinner"></span>Finding your rooms…</div>
+  <div class="room-list" *ngIf="!loading && rooms.length">
+    <button class="room-card" type="button" *ngFor="let room of rooms" [class.selected]="selectedRoomId === room.id" (click)="roomSelected.emit(room.id)">
+      <span class="room-icon">⌂</span><span class="room-info"><strong>{{ room.name }}</strong><small>{{ room.capacity }} people <i>·</i> Floor {{ room.floor }}</small></span><span class="room-arrow">↗</span>
+    </button>
+  </div>
+  <p class="empty-note" *ngIf="!loading && !rooms.length">No rooms are available yet.</p>
+  <div class="hours-note"><span>◷</span><div><strong>Working hours</strong><small>Monday – Friday, 08:00–20:00</small></div></div>
+</aside>

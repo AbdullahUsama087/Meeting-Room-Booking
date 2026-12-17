@@ -1,0 +1,54 @@
+<div class="app-shell">
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Roomly home"><span class="brand-mark">R</span><span>roomly<span class="brand-dot">.</span></span></a>
+    <div class="topbar-note"><span class="status-dot"></span> Meeting rooms, made simple</div>
+  </header>
+
+  <main class="page-wrap">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">YOUR WORKSPACE, IN SYNC</div>
+        <h1>Make room for<br /><span>great ideas.</span></h1>
+        <p>Find a space, pick a time, and bring your team together.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true"><div class="sun"></div><div class="arch arch-back"></div><div class="arch arch-front"></div><div class="plant">✳</div></div>
+    </section>
+
+    <div class="alert error" *ngIf="pageError()"><span>!</span>{{ pageError() }}<button type="button" (click)="loadBookings()">Try again</button></div>
+    <div class="alert success" *ngIf="successMessage()"><span>✓</span>{{ successMessage() }}<button type="button" (click)="successMessage.set('')" aria-label="Dismiss">×</button></div>
+
+    <section class="workspace">
+      <app-room-selector [rooms]="rooms()" [selectedRoomId]="selectedRoomId()" [loading]="loadingRooms()" (roomSelected)="selectRoom($event)" />
+
+      <section class="schedule-panel" *ngIf="selectedRoom() as room">
+        <div class="schedule-head">
+          <div><div class="eyebrow">ROOM SCHEDULE</div><h2>{{ room.name }} <span class="room-subtitle">· {{ room.capacity }} seats · Floor {{ room.floor }}</span></h2></div>
+          <label class="date-picker"><span>Day</span><input type="date" [value]="selectedDate()" (change)="changeDate($any($event.target).value)" /></label>
+        </div>
+
+        <div class="schedule-content">
+          <div class="loading-inline" *ngIf="loadingBookings()"><span class="spinner"></span>Loading schedule…</div>
+          <div class="empty-state" *ngIf="!loadingBookings() && bookings().length === 0"><span class="empty-icon">☼</span><strong>A little room for something new.</strong><p>No bookings for this day. Make the first one.</p></div>
+          <div class="booking-list" *ngIf="!loadingBookings() && bookings().length">
+            <article class="booking-row" *ngFor="let booking of bookings()"><div class="time-block"><strong>{{ booking.startTime | date:'shortTime' }}</strong><span>{{ booking.endTime | date:'shortTime' }}</span></div><div class="booking-line"></div><div class="booking-detail"><strong>{{ booking.title }}</strong><small>Organised by {{ booking.bookedBy }}</small></div><button class="cancel-button" type="button" (click)="cancelBooking(booking)" [disabled]="cancelingId() === booking.id">{{ cancelingId() === booking.id ? 'Cancelling…' : 'Cancel' }}</button></article>
+          </div>
+        </div>
+
+        <form class="booking-form" [formGroup]="form" (ngSubmit)="submitBooking()">
+          <div class="form-heading"><div><div class="eyebrow">MAKE IT HAPPEN</div><h3>Book this room</h3></div><span class="form-date">{{ selectedDate() | date:'EEE, MMM d' }}</span></div>
+          <div class="form-grid">
+            <label class="field span-two"><span>Meeting title</span><input formControlName="title" type="text" maxlength="100" placeholder="e.g. Product planning" /><small class="field-error" *ngIf="form.controls.title.touched && form.controls.title.invalid">Enter a title (up to 100 characters).</small></label>
+            <label class="field span-two"><span>Booked by</span><input formControlName="bookedBy" type="text" maxlength="100" placeholder="Your name or email" /><small class="field-error" *ngIf="form.controls.bookedBy.touched && form.controls.bookedBy.invalid">Enter your name or email.</small></label>
+            <label class="field"><span>Starts</span><input formControlName="startTime" type="time" min="08:00" max="20:00" /><small class="field-error" *ngIf="form.controls.startTime.touched && form.controls.startTime.invalid">Choose a start time.</small></label>
+            <label class="field"><span>Ends</span><input formControlName="endTime" type="time" min="08:00" max="20:00" /><small class="field-error" *ngIf="form.controls.endTime.touched && form.controls.endTime.invalid">Choose an end time.</small></label>
+          </div>
+          <div class="form-error" *ngIf="formError()"><span>!</span>{{ formError() }}</div>
+          <div class="form-footer"><span>Up to 4 hours · 08:00–20:00</span><button class="primary-button" type="submit" [disabled]="saving()"><span *ngIf="!saving()">Confirm booking <b>↗</b></span><span *ngIf="saving()"><span class="button-spinner"></span>Booking…</span></button></div>
+        </form>
+      </section>
+
+      <section class="schedule-panel empty-room" *ngIf="!selectedRoom() && !loadingRooms()"><div class="empty-state"><span class="empty-icon">⌂</span><strong>Select a room to get started.</strong><p>Choose any space on the left to view its schedule.</p></div></section>
+    </section>
+    <footer>Made for teams that make things happen <span>✳</span></footer>
+  </main>
+</div>
