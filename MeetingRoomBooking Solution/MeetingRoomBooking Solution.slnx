@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="MeetingRoomBooking.API/MeetingRoomBooking.API.csproj" Id="fdf90686-9c54-4fe9-9be5-25e20b569926" />
+  <Project Path="MeetingRoomBooking.Application/MeetingRoomBooking.Application.csproj" />
+  <Project Path="MeetingRoomBooking.Domain/MeetingRoomBooking.Domain.csproj" />
+  <Project Path="MeetingRoomBooking.Infrastructure/MeetingRoomBooking.Infrastructure.csproj" />
+</Solution>
